@@ -1445,6 +1445,10 @@ message QueryContainer {
     // To combine relevance scores from multiple queries into one score for a given document.
     HybridQuery hybrid = 32;
 
+    // Uber patch: semantic search where OpenSearch embeds the query with an ML model. Numbered far above
+    // upstream's range so upstream additions to this oneof cannot collide with it.
+    NeuralQuery neural = 1000;
+
   }
 }
 
@@ -1464,6 +1468,55 @@ message HybridQuery {
 
   // [optional] Only supported for 3.x. A filter to apply to all the subqueries of the hybrid query.
   optional QueryContainer filter = 5;
+}
+
+// Uber patch: mirrors the fields NeuralQueryBuilder parses from the REST query.
+message NeuralQuery {
+
+  // [required] The knn_vector or semantic field to search.
+  string field = 1;
+
+  // [optional] Text to embed with the model.
+  optional string query_text = 2;
+
+  // [optional] Base64-encoded image to embed with the model.
+  optional string query_image = 3;
+
+  // [optional] Model that embeds the query. Not needed for a semantic field, which names its model in the mapping.
+  optional string model_id = 4;
+
+  // [optional] The number of nearest neighbors to return.
+  optional int32 k = 5;
+
+  // [optional] The minimum similarity score for a neighbor to be considered a hit.
+  optional float min_score = 6;
+
+  // [optional] The maximum physical distance in vector space for a neighbor to be considered a hit.
+  optional float max_distance = 7;
+
+  // [optional] Only documents matching this query are considered.
+  optional QueryContainer filter = 8;
+
+  // [optional] Floating point number used to decrease or increase the relevance scores of the query.
+  optional float boost = 9;
+
+  // [optional] Query name for query tagging.
+  optional string x_name = 10;
+
+  // [optional] Engine-specific search parameters, such as ef_search or nprobes.
+  optional ObjectMap method_parameters = 11;
+
+  // [optional] Rescoring of results from a quantized index.
+  optional KnnQueryRescore rescore = 12;
+
+  // [optional] When true, scores all nested documents within each parent document.
+  optional bool expand_nested_docs = 13;
+
+  // [optional] Precomputed sparse token weights, for a semantic field backed by a sparse model.
+  map<string, float> query_tokens = 14;
+
+  // [optional] Search analyzer for a semantic field backed by a sparse model.
+  optional string semantic_field_search_analyzer = 15;
 }
 
 message ScriptQuery {
